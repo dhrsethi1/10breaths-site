@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 Breaths · Analytics</title>
+<meta name="description" content="10 Breaths analytics for the team.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#e8c7bc">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Same tokens, type and pieces as the home page (/index.html). */
+  :root { --bg: #e8c7bc; --ink: #3b2a2c; --ink-soft: #5e4645; --accent: #a85e4c; --accent-deep: #8e4c3d; --cream: #f6e9e4; --error: #8e3b2b;
+          --card: rgba(255,255,255,.55); --hair: rgba(59,42,44,.1); --bar: #3b2a2c; --bar-soft: rgba(59,42,44,.14); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: Manrope, system-ui, -apple-system, sans-serif; }
+  a { color: var(--ink); }
+  a:hover { color: var(--accent); }
+  button, input { font-family: inherit; }
+  input::placeholder { color: #8a7270; }
+  .page { min-height: 100vh; display: flex; flex-direction: column; }
+  .wrap { max-width: 1100px; width: 100%; margin: 0 auto; padding-left: 28px; padding-right: 28px; }
+  @media (max-width: 480px) { .wrap { padding-left: 16px; padding-right: 16px; } }
+
+  header { padding-top: 24px; padding-bottom: 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .mark { display: flex; align-items: center; gap: 4px; }
+  .mark .bar { width: 4px; height: 26px; border-radius: 2px; background: var(--ink); }
+  .mark .ring { width: 26px; height: 26px; border-radius: 50%; border: 4px solid var(--accent); }
+  .brand-name { font-size: 20px; font-weight: 500; letter-spacing: -0.01em; }
+  .pill { height: 32px; padding: 0 14px; border-radius: 16px; background: rgba(255,255,255,.5); display: flex; align-items: center; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; }
+
+  main { flex: 1; padding-bottom: 48px; }
+  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 0.12em; color: var(--accent-deep); }
+  h1 { margin: 0; font-size: clamp(30px, 4vw, 44px); line-height: 1.06; font-weight: 500; letter-spacing: -0.03em; text-wrap: balance; }
+  h2 { margin: 0; font-size: 24px; line-height: 1.15; font-weight: 500; letter-spacing: -0.02em; }
+  h3 { margin: 0; font-size: 15px; font-weight: 700; }
+  .lead { margin: 0; font-size: 16px; line-height: 1.55; color: var(--ink-soft); text-wrap: pretty; }
+  .muted { color: var(--ink-soft); }
+  .small { font-size: 13px; line-height: 1.5; }
+
+  /* Sign-in gate */
+  .gate { max-width: 460px; margin: 24px auto 0; padding: 32px; border-radius: 28px; background: var(--card); display: flex; flex-direction: column; gap: 20px; }
+  .stack { display: flex; flex-direction: column; gap: 10px; }
+  label { font-size: 14px; font-weight: 600; }
+  .field { height: 60px; width: 100%; border-radius: 16px; border: 2px solid transparent; background: rgba(255,255,255,.7); padding: 0 18px; font-size: 17px; font-weight: 500; color: var(--ink); outline: none; }
+  .field:focus { border-color: var(--accent); }
+  .field.code { letter-spacing: 0.3em; font-variant-numeric: tabular-nums; }
+  .error { font-size: 14px; font-weight: 600; color: var(--error); }
+  .notice { padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,.45); font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+  .cta { width: 100%; height: 58px; border: none; border-radius: 29px; background: var(--ink); color: var(--cream); font-size: 16px; font-weight: 600; cursor: pointer; transition: opacity .2s; }
+  .cta[aria-disabled="true"] { opacity: .4; cursor: default; }
+  .link { border: none; background: transparent; padding: 8px 12px; font-size: 14px; font-weight: 600; color: var(--ink-soft); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .ghost { height: 40px; padding: 0 16px; border-radius: 20px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; }
+  .cta:focus-visible, .link:focus-visible, .ghost:focus-visible, .tab:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .gate .actions { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+
+  /* Dashboard */
+  .top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; padding-top: 8px; }
+  .top .stack { gap: 8px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tabs { display: flex; gap: 6px; margin: 24px 0 8px; padding: 4px; border-radius: 22px; background: rgba(255,255,255,.35); width: fit-content; max-width: 100%; overflow-x: auto; }
+  .tab { height: 36px; padding: 0 16px; border: none; border-radius: 18px; background: transparent; color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .tab[aria-selected="true"] { background: var(--ink); color: var(--cream); }
+  .panel { display: flex; flex-direction: column; gap: 14px; }
+  .section { display: flex; flex-direction: column; gap: 12px; padding-top: 22px; }
+  .section > .head { display: flex; flex-direction: column; gap: 4px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+  .cols2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 12px; }
+  .card { padding: 18px; border-radius: 20px; background: var(--card); display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .card .note { font-size: 13px; line-height: 1.45; color: var(--ink-soft); margin-top: -6px; }
+  .stat { padding: 14px 16px; border-radius: 16px; background: var(--card); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .stat .label { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+  .stat .value { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .stat .sub { font-size: 12px; color: var(--ink-soft); }
+  .hero { font-size: 48px; line-height: 1; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .empty { font-size: 14px; color: var(--ink-soft); }
+
+  /* Columns (vertical bars) with a hover readout */
+  .columns { display: flex; align-items: flex-end; gap: 3px; height: 140px; padding-top: 8px; }
+  .columns .col { flex: 1; min-width: 4px; height: 100%; display: flex; align-items: flex-end; position: relative; cursor: default; }
+  .columns .col span { display: block; width: 100%; min-height: 2px; background: var(--bar); border-radius: 4px 4px 0 0; }
+  .columns .col:hover span, .columns .col:focus span { background: var(--accent); }
+  .axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-soft); margin-top: -4px; }
+  .tip { position: fixed; z-index: 10; pointer-events: none; padding: 8px 10px; border-radius: 10px; background: var(--ink); color: var(--cream); font-size: 13px; font-weight: 600; white-space: nowrap; transform: translate(-50%, -110%); }
+
+  /* Bar list (horizontal bars) */
+  .bars { display: flex; flex-direction: column; gap: 10px; }
+  .bars .row { display: grid; grid-template-columns: minmax(110px, 38%) 1fr auto; align-items: center; gap: 10px; font-size: 14px; }
+  .bars .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bars .track { height: 10px; border-radius: 5px; background: var(--bar-soft); overflow: hidden; }
+  .bars .track span { display: block; height: 100%; border-radius: 5px; background: var(--bar); }
+  .bars .num { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .bars .num small { font-weight: 500; color: var(--ink-soft); margin-left: 6px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  th { text-align: left; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: var(--ink-soft); padding: 0 8px 8px 0; }
+  td { padding: 9px 8px 9px 0; border-top: 1px solid var(--hair); }
+  th:not(:first-child), td:not(:first-child) { text-align: right; }
+  .scroll { overflow-x: auto; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { padding: 6px 12px; border-radius: 14px; background: rgba(255,255,255,.6); font-size: 14px; font-weight: 600; }
+  .chip small { font-weight: 500; color: var(--ink-soft); margin-left: 4px; }
+  .msg { display: flex; flex-direction: column; gap: 4px; padding-top: 12px; border-top: 1px solid var(--hair); }
+  .msg:first-of-type { border-top: none; padding-top: 0; }
+  .msg p { margin: 0; font-size: 15px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .quote { font-size: 14px; line-height: 1.5; color: var(--ink-soft); font-style: italic; }
+  .theme-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .stars { color: var(--accent); letter-spacing: 1px; }
+  .spinner { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--bar-soft); border-top-color: var(--ink); animation: spin .8s linear infinite; margin: 40px auto; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
+
+  footer { padding-top: 20px; padding-bottom: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--ink-soft); }
+  footer nav { display: flex; gap: 18px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="wrap">
+    <a class="brand" href="/" aria-label="10 Breaths home">
+      <span class="mark" aria-hidden="true"><span class="bar"></span><span class="ring"></span></span>
+      <span class="brand-name">breaths</span>
+    </a>
+    <span class="pill" id="mode-pill">ANALYTICS</span>
+  </header>
+
+  <main class="wrap" id="main">
+    <!-- Sign-in: 10 breaths accounts with email backup; only moderators see the data. -->
+    <section class="gate" id="gate" aria-labelledby="gate-title">
+      <div class="stack" style="gap:8px">
+        <div class="eyebrow">FOR THE 10 BREATHS TEAM</div>
+        <h1 id="gate-title" style="font-size:32px">Analytics</h1>
+        <p class="lead" id="gate-lead">Sign in with the email your 10 breaths account is backed up with. Only moderators can see the numbers.</p>
+      </div>
+
+      <form class="stack" id="email-form" novalidate>
+        <label for="email">Email address</label>
+        <input class="field" id="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
+        <span class="error" id="email-error" role="alert" hidden></span>
+        <button type="submit" class="cta" id="send">Send me a code</button>
+      </form>
+
+      <form class="stack" id="code-form" novalidate hidden>
+        <label for="code">6-digit code</label>
+        <input class="field code" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+        <span class="small muted" id="code-sent"></span>
+        <span class="error" id="code-error" role="alert" hidden></span>
+        <button type="submit" class="cta" id="verify">Sign in</button>
+        <button type="button" class="link" id="change-email" style="align-self:center">Use a different email</button>
+      </form>
+
+      <div class="notice" id="denied" role="alert" hidden></div>
+
+      <div class="actions">
+        <button type="button" class="link" id="gate-signout" hidden>Sign out</button>
+      </div>
+    </section>
+
+    <!-- The dashboard -->
+    <section id="dash" hidden aria-labelledby="dash-title">
+      <div class="top">
+        <div class="stack">
+          <div class="eyebrow" id="dash-eyebrow">MODERATORS ONLY</div>
+          <h1 id="dash-title">Analytics</h1>
+          <p class="lead small" id="dash-sub">Last 30 days · test accounts excluded</p>
+        </div>
+        <div class="tools">
+          <button type="button" class="ghost" id="refresh">Refresh</button>
+          <button type="button" class="ghost" id="leave">Sign out</button>
+        </div>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Dashboard sections">
+        <button class="tab" role="tab" id="tab-overview" aria-controls="p-overview" aria-selected="true">Overview</button>
+        <button class="tab" role="tab" id="tab-app" aria-controls="p-app" aria-selected="false" tabindex="-1">In the app</button>
+        <button class="tab" role="tab" id="tab-feedback" aria-controls="p-feedback" aria-selected="false" tabindex="-1">Feedback</button>
+      </div>
+      <div class="panel" id="p-overview" role="tabpanel" aria-labelledby="tab-overview"></div>
+      <div class="panel" id="p-app" role="tabpanel" aria-labelledby="tab-app" hidden></div>
+      <div class="panel" id="p-feedback" role="tabpanel" aria-labelledby="tab-feedback" hidden></div>
+      <p class="small muted" id="updated" style="margin-top:24px"></p>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <span>© 2026 10 breaths</span>
+    <nav><a href="/privacypolicy/">Privacy</a><a href="/delete-account/">Delete account</a><a href="/analytics/">Analytics</a></nav>
+  </footer>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js"></script>
+<script>
+(function () {
+  // ---------------------------------------------------------------------------------------
+  // Where the numbers come from. The same server functions as the app's moderator screens
+  // (src/app/analytics.tsx and src/app/app-analytics.tsx in the app repo):
+  //   analytics_overview()  -> Overview      app_analytics()  -> In the app
+  //   feedback_recent()     -> Feedback      feedback-themes (edge function) -> Feedback themes
+  // Each refuses anyone who isn't a moderator, so this page shows nothing to anyone else.
+  //
+  // Who's excluded is decided on the server, inside those functions: today, accounts flagged
+  // profiles.is_test. To leave out more people (the team, named testers), change the
+  // functions' test_users filter, e.g. `where is_test or is_moderator`, or flag accounts:
+  //   update public.profiles set is_test = true where handle in ('…', '…');
+  // EXCLUSION below only describes it on the page; it doesn't filter anything itself.
+  // ---------------------------------------------------------------------------------------
+  var SUPABASE_URL = 'https://dgjkomdjrjbdfwybkswr.supabase.co';
+  // Publishable key: made for public clients (the app ships the same one); the server's
+  // rules decide what it can reach.
+  var SUPABASE_KEY = 'sb_publishable_4mOovGslnRKDllPkPlTNRQ_TbYMeUBY';
+  var FUNCTIONS_REGION = 'us-west-1';
+  var EXCLUSION = 'test accounts excluded';
+
+  var SLOT_LABEL = { morning: 'Morning', midday: 'Midday', night: 'Evening', comeback: 'Comeback (3 days away)' };
+  var SOUND_LABEL = { natural: 'Natural breath', tide: 'Tide', toneAir: 'Tone + light air', bowl: 'Singing bowl', off: 'Sound off' };
+  var SCREEN_LABEL = { wall: 'The Wall', journal: 'Journal', karma: 'Karma Points' };
+  var SOURCE_LABEL = { button: 'Take 10 Breaths button', reminder: 'Reminder' };
+  var OCCASION_LABEL = { welcome: 'Welcome (first session)', milestone: 'Milestone', shift: 'Powerful shift', heavy: 'Heavy feelings', thoughts: 'Specific thoughts', 'return': 'Back after days away', streak: 'Streak', progress: 'Brighter than earlier', resonance: 'Others feel it too', support: 'Safety message' };
+
+  var db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, storageKey: '10b-analytics-auth' } });
+  var $ = function (id) { return document.getElementById(id); };
+  var email = '';
+
+  // ---------------- formatting ----------------
+  var fmt = {
+    n: function (x) { return x == null ? '—' : Number(x).toLocaleString(); },
+    pct: function (a, b) { return b ? Math.round((a / b) * 100) + '%' : '—'; },
+    dec: function (x, d) { return x == null || isNaN(x) ? '—' : Number(x).toFixed(d == null ? 1 : d); },
+    usd: function (x) { return x == null || isNaN(x) ? '—' : '$' + Number(x).toFixed(2); },
+    secs: function (s) { if (s == null) return '—'; s = Math.round(s); return s < 60 ? s + 's' : Math.floor(s / 60) + 'm ' + (s % 60) + 's'; },
+    day: function (iso) { var d = new Date(iso.length === 10 ? iso + 'T00:00:00' : iso); return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); }
+  };
+
+  // Every piece of text from the server goes through esc() (or textContent).
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  // ---------------- building blocks (mirroring src/analytics/charts.tsx) ----------------
+  function section(title, note, body) {
+    return '<div class="section"><div class="head"><h2>' + esc(title) + '</h2>' + (note ? '<p class="small muted" style="margin:0">' + esc(note) + '</p>' : '') + '</div>' + body + '</div>';
+  }
+  function card(title, note, body) {
+    return '<div class="card"><h3>' + esc(title) + '</h3>' + (note ? '<p class="note">' + esc(note) + '</p>' : '') + body + '</div>';
+  }
+  function stat(label, value, sub) {
+    return '<div class="stat"><span class="label">' + esc(label) + '</span><span class="value">' + esc(value) + '</span>' + (sub ? '<span class="sub">' + esc(sub) + '</span>' : '') + '</div>';
+  }
+  function tiles(items) { return '<div class="grid">' + items.join('') + '</div>'; }
+  function two(a, b) { return '<div class="cols2">' + a + b + '</div>'; }
+  function empty(text) { return '<p class="empty" style="margin:0">' + esc(text) + '</p>'; }
+  // Vertical bars, with a readout on hover or focus.
+  function columns(points, unit) {
+    if (!points.length) return empty('No data yet');
+    var max = Math.max.apply(null, points.map(function (p) { return p.value; }).concat([1]));
+    var cols = points.map(function (p) {
+      var h = Math.max(2, Math.round((p.value / max) * 100));
+      var tip = p.label + ': ' + fmt.n(p.value) + (unit ? ' ' + unit : '');
+      return '<div class="col" tabindex="0" data-tip="' + esc(tip) + '" aria-label="' + esc(tip) + '"><span style="height:' + h + '%"></span></div>';
+    }).join('');
+    return '<div class="columns">' + cols + '</div><div class="axis"><span>' + esc(points[0].label) + '</span><span>' + esc(points[points.length - 1].label) + '</span></div>';
+  }
+  // Horizontal bars: label, bar, value (and an optional note such as a share).
+  function bars(rows) {
+    if (!rows.length) return empty('No data yet');
+    var max = Math.max.apply(null, rows.map(function (r) { return r.value; }).concat([1]));
+    return '<div class="bars">' + rows.map(function (r) {
+      return '<div class="row"><span class="name" title="' + esc(r.label) + '">' + esc(r.label) + '</span><span class="track"><span style="width:' + Math.round((r.value / max) * 100) + '%"></span></span><span class="num">' + esc(r.display || fmt.n(r.value)) + (r.note ? '<small>' + esc(r.note) + '</small>' : '') + '</span></div>';
+    }).join('') + '</div>';
+  }
+  function table(head, rows) {
+    if (!rows.length) return empty('No data yet');
+    return '<div class="scroll"><table><thead><tr>' + head.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+  }
+  function chips(items) {
+    if (!items.length) return empty('Nothing mentioned by enough people yet');
+    return '<div class="chips">' + items.map(function (t) { return '<span class="chip">' + esc(t.label) + '<small>' + fmt.n(t.count) + '</small></span>'; }).join('') + '</div>';
+  }
+
+  // ---------------- Overview: analytics_overview() ----------------
+  function renderOverview(d) {
+    var g = d.growth, e = d.engagement, r = d.retention, o = d.outcomes, c = d.community, s = d.safety, rt = d.ratings, b = d.business;
+    var weeks = d.headline.weekly_sessions;
+    var thisWeek = weeks.length ? weeks[weeks.length - 1].sessions : 0;
+    var lastWeek = weeks.length > 1 ? weeks[weeks.length - 2].sessions : 0;
+    var wow = lastWeek > 0 ? (thisWeek >= lastWeek ? '+' : '') + Math.round(((thisWeek - lastWeek) / lastWeek) * 100) + '% vs last week' : 'No sessions last week';
+    var newUsers30 = g.new_users_daily.reduce(function (a, x) { return a + x.users; }, 0);
+    var moodTotal = o.improved + o.not_improved;
+    var ret = function (x) { return fmt.pct(x.retained, x.eligible); };
+
+    var html = '';
+    html += card('Weekly sessions completed', 'Headline metric: 10-breath sessions saved per week (weeks start Monday)',
+      '<div><div class="hero">' + fmt.n(thisWeek) + '</div><div class="small muted">this week · ' + esc(wow) + '</div></div>' +
+      columns(weeks.map(function (w) { return { label: 'Week of ' + fmt.day(w.week_start), value: w.sessions }; }), 'sessions'));
+
+    html += section('Growth', null,
+      tiles([stat('Total users', fmt.n(g.total_users)), stat('New users', fmt.n(newUsers30), 'last 30 days'),
+             stat('Onboarding completion', fmt.pct(g.onboarding.completed, g.onboarding.started), g.onboarding.completed + ' of ' + g.onboarding.started + ' started')]) +
+      card('New users per day', null, columns(g.new_users_daily.map(function (x) { return { label: fmt.day(x.day), value: x.users }; }), 'new users')) +
+      two(card('Onboarding funnel', 'People reaching each step (drop-off shows where they leave)',
+            bars(g.onboarding.steps.slice().sort(function (a, b2) { return a.index - b2.index; }).map(function (st) {
+              return { label: (st.index + 1) + '. ' + st.step.replace(/-/g, ' '), value: st.users, note: fmt.pct(st.users, g.onboarding.started) };
+            }))),
+          card('Acquisition channels', '"How did you hear about 10 breaths?" (all time)',
+            bars(g.channels.map(function (ch) { return { label: ch.channel, value: ch.users, note: fmt.pct(ch.users, g.total_users) }; })))));
+
+    html += section('Engagement', null,
+      tiles([stat('DAU', fmt.n(e.dau), 'last 24 hours'), stat('WAU', fmt.n(e.wau), 'last 7 days'), stat('MAU', fmt.n(e.mau), 'last 30 days'),
+             stat('DAU / MAU', fmt.pct(e.dau, e.mau), 'stickiness (20%+ is strong)'), stat('WAU / MAU', fmt.pct(e.wau, e.mau), 'weekly stickiness'), stat('DAU / WAU', fmt.pct(e.dau, e.wau), 'days active per week')]) +
+      card('Daily active users', null, columns(e.dau_series.map(function (x) { return { label: fmt.day(x.day), value: x.users }; }), 'active users')) +
+      tiles([stat('Sessions per active day', fmt.dec(e.active_user_days ? e.sessions_in_window / e.active_user_days : null), e.target_sessions_avg != null ? 'target ' + fmt.dec(e.target_sessions_avg) + ' a day' : null),
+             stat('Session completion', fmt.pct(e.sessions_completed, e.sessions_started), e.sessions_abandoned + ' closed early')]) +
+      card('Reminders', 'Accepted = tapped, or a session within 2 hours',
+        e.reminders.length ? table(['Slot', 'Sent', 'Accepted', 'Rate'], e.reminders.map(function (x) { return [SLOT_LABEL[x.slot] || x.slot, fmt.n(x.delivered), fmt.n(x.accepted), fmt.pct(x.accepted, x.delivered)]; })) : empty('No reminders delivered yet')));
+
+    html += section('Retention', null,
+      tiles([stat('Day 1', ret(r.d1), 'of ' + r.d1.eligible + ' users'), stat('Day 7', ret(r.d7), 'of ' + r.d7.eligible + ' users'), stat('Day 30', ret(r.d30), 'of ' + r.d30.eligible + ' users')]) +
+      card('Signup cohorts', 'Share of each week\'s new users who came back on day 1, 7 and 30',
+        table(['Week of', 'Users', 'Day 1', 'Day 7', 'Day 30'], r.cohorts.map(function (co) {
+          return [fmt.day(co.week_start), fmt.n(co.users), co.d1_eligible ? fmt.pct(co.d1, co.d1_eligible) : '—', co.d7_eligible ? fmt.pct(co.d7, co.d7_eligible) : '—', co.d30_eligible ? fmt.pct(co.d30, co.d30_eligible) : '—'];
+        }))) +
+      tiles([stat('Average streak', fmt.dec(r.streaks.avg_current) + ' d', 'median ' + fmt.dec(r.streaks.median_current) + ' d'),
+             stat('Average best streak', fmt.dec(r.streaks.avg_best) + ' d', r.streaks.users_with_sessions + ' users with sessions')]) +
+      card('Streak goals reached', null, bars(r.streaks.goals.map(function (x) { return { label: x.goal + ' days in a row', value: x.hit, note: fmt.pct(x.hit, x.users) + ' of ' + x.users }; }))));
+
+    html += section('Outcomes', null,
+      two(card('Mood lift', 'Sessions where at least one feeling afterwards is in the brighter half of the feelings wheel (Joyful, Powerful, Peaceful), whatever was felt before',
+            '<div><div class="hero">' + fmt.pct(o.improved, moodTotal) + '</div><div class="small muted">of ' + fmt.n(moodTotal) + ' sessions felt better</div></div>' +
+            tiles([stat('Felt brighter', fmt.n(o.improved)), stat('Not this time', fmt.n(o.not_improved))])),
+          card('Most common shifts', null, bars(o.top_shifts.map(function (x) { return { label: x.from + ' → ' + x.to, value: x.sessions }; })))) +
+      card('On people\'s minds', 'Topics mentioned by at least 3 people, with the number of people', chips(o.top_topics.map(function (t) { return { label: t.word, count: t.users }; }))));
+
+    html += section('Community & virality', null,
+      tiles([stat('Share rate', fmt.pct(c.shared_sessions, c.sessions), 'sessions posted to the wall'), stat('Posts', fmt.n(c.posts)),
+             stat('Posts with a reaction', fmt.pct(c.posts_with_reaction, c.posts)), stat('Hearts per post', fmt.dec(c.posts ? c.hearts / c.posts : null)),
+             stat('Comments per post', fmt.dec(c.posts ? c.comments / c.posts : null)), stat('Karma per active user', fmt.dec(e.wau ? c.karma_last_7_days / e.wau : null, 0), 'last 7 days'),
+             stat('Invites shared', fmt.n(c.invites_shared)), stat('Invites accepted', fmt.n(c.invites_accepted), fmt.pct(c.invites_accepted, c.invites_shared) + ' of shared'),
+             stat('Viral coefficient', fmt.dec(e.mau ? c.invites_accepted / e.mau : null, 2), 'invites accepted per active user')]));
+
+    html += section('Trust & safety', null,
+      tiles([stat('Reports per 1,000 posts', c.posts ? fmt.dec((s.reports / c.posts) * 1000, 0) : '—', s.reports + ' reports'),
+             stat('Posts deleted', fmt.n(s.mod_actions.delete_post || 0)), stat('Comments deleted', fmt.n(s.mod_actions.delete_comment || 0)),
+             stat('Users banned', fmt.n(s.mod_actions.ban || 0), s.banned_users + ' banned in total'), stat('Crisis-flagged posts', fmt.n(s.crisis_flagged), 'for moderator follow-up'),
+             stat('Feedback received', fmt.n(s.feedback))]) +
+      card('Feedback themes', 'Words mentioned by at least 2 people', chips(s.feedback_topics.map(function (t) { return { label: t.word, count: t.users }; }))));
+
+    html += section('Satisfaction', 'In-app survey (all time). Not an App Store rating.',
+      two(card('Rating distribution', (rt.average ? fmt.dec(rt.average) + ' ★ average' : 'No ratings yet') + ' · ' + rt.count + ' ratings',
+            bars(['5', '4', '3', '2', '1'].map(function (k) { return { label: k + ' ' + '★'.repeat(Number(k)), value: rt.distribution[k] || 0, note: fmt.pct(rt.distribution[k] || 0, rt.count) }; }))),
+          card('Recent comments', null, rt.recent_comments.length ? rt.recent_comments.map(function (rc) {
+            return '<div class="msg"><span class="small"><span class="stars">' + '★'.repeat(rc.stars) + '</span> <span class="muted">· ' + esc(fmt.day(rc.at)) + '</span></span><p>' + esc(rc.comment) + '</p></div>';
+          }).join('') : empty('No comments yet'))));
+
+    html += section('Business', null,
+      tiles([stat('Revenue', '—', 'not monetised yet'), stat('AI replies', fmt.n(b.ai_replies), 'Breath Guide'),
+             stat('AI cost', fmt.usd(Number(b.ai_cost_usd)), 'estimated, 30 days'), stat('AI cost per active user', e.mau ? fmt.usd(Number(b.ai_cost_usd) / e.mau) : '—')]));
+    return html;
+  }
+
+  // ---------------- In the app: app_analytics() ----------------
+  function renderApp(d) {
+    var t = d.time_in_app, b = d.buttons, f = d.flow, s = d.sounds, w = d.wall, n = d.notifications, g = d.breath_guide;
+    var opened = Math.max(f.checkin_open, 1);
+    var shareTotal = (f.outcomes.posted || 0) + (f.outcomes.journal || 0) + (f.outcomes.closed || 0);
+    var lb = t.length_buckets;
+    var html = '<p class="small muted" style="margin:8px 0 0">' + esc(d.first_event_at ? 'Usage tracking started ' + fmt.day(d.first_event_at) + '. Numbers fill in as people use the updated app.' : 'Usage tracking has just started.') + '</p>';
+
+    html += section('Time in the app', null,
+      tiles([stat('Average visit', fmt.secs(t.avg_seconds)), stat('Typical visit', fmt.secs(t.median_seconds), 'median'),
+             stat('Visits per active day', fmt.dec(t.visits_per_user_day)), stat('Visits', fmt.n(t.visits), fmt.n(t.users) + ' people')]) +
+      two(card('Average visit length per day', null, columns(t.daily.map(function (x) { return { label: fmt.day(x.day), value: Math.round(x.avg_seconds) }; }), 'seconds')),
+          card('How long visits last', null, bars([['Under 30 s', lb.under_30s], ['30 s – 2 min', lb['30s_2m']], ['2 – 5 min', lb['2_5m']], ['5 – 15 min', lb['5_15m']], ['Over 15 min', lb.over_15m]]
+            .map(function (x) { return { label: x[0], value: x[1] || 0, note: fmt.pct(x[1] || 0, t.visits) }; })))));
+
+    html += section('Where people tap', null,
+      two(card('Tabs viewed', null, table(['Tab', 'Views', 'People'], d.screens.map(function (x) { return [SCREEN_LABEL[x.screen] || x.screen, fmt.n(x.views), fmt.n(x.users)]; }))),
+          card('How breathing sessions start', null, bars(b.checkin_sources.map(function (x) { return { label: SOURCE_LABEL[x.source] || x.source, value: x.taps, note: x.users + ' people' }; })))) +
+      tiles([stat('Sound button', fmt.n(b.sound_menu_open.taps), b.sound_menu_open.users + ' people'), stat('Comments opened', fmt.n(b.comments_open.taps), b.comments_open.users + ' people'),
+             stat('Feedback button', fmt.n(b.feedback_open.taps), b.feedback_open.users + ' people')]));
+
+    html += section('Breathing flow', null,
+      card('Step by step', 'Share of check-ins that reach each step',
+        bars([['Check-in opened', f.checkin_open], ['Feelings chosen', f.checkin_done], ['Breathing started', f.session_start], ['10 breaths done', f.session_complete], ['Feelings after', f.after_done], ['Shared', f.shared]]
+          .map(function (x) { return { label: x[0], value: x[1], note: fmt.pct(x[1], opened) }; }))) +
+      tiles([stat('Posted', fmt.n(f.outcomes.posted || 0), fmt.pct(f.outcomes.posted || 0, shareTotal)), stat('Journal only', fmt.n(f.outcomes.journal || 0), fmt.pct(f.outcomes.journal || 0, shareTotal)),
+             stat('Closed with ×', fmt.n(f.outcomes.closed || 0), fmt.pct(f.outcomes.closed || 0, shareTotal)), stat('Wrote thoughts', fmt.n(f.with_thoughts)),
+             stat('Shared thoughts', fmt.n(f.thoughts_shared)), stat('Post limit reached', fmt.n(f.post_limit_hit))]) +
+      card('Where sessions are ended early', 'Breath number when a session was closed', columns(f.abandon_by_breath.map(function (x) { return { label: 'Breath ' + x.breath, value: x.sessions }; }), 'sessions')));
+
+    html += section('Sounds', null,
+      tiles([stat('Sound button opened', fmt.n(b.sound_menu_open.taps)), stat('Sound changes', fmt.n(s.changes), s.users_changed + ' people')]) +
+      two(card('Completed sessions by sound', null, bars(s.completed_by_sound.map(function (x) { return { label: SOUND_LABEL[x.sound] || x.sound, value: x.sessions, note: fmt.pct(x.sessions, s.sessions) }; }))),
+          card('Sounds people switch to', null, bars(s.switched_to.map(function (x) { return { label: SOUND_LABEL[x.sound] || x.sound, value: x.times }; })))) +
+      card('Volume adjustments', null, table(['Sound', 'Changes', 'Average level'], s.volume.map(function (x) { return [SOUND_LABEL[x.sound] || x.sound, fmt.n(x.changes), Math.round(x.avg_volume * 100) + '%']; }))));
+
+    html += section('Wall responsiveness', null,
+      tiles([stat('Reacted within an hour', fmt.pct(w.reacted_within_hour, w.posts), w.reacted_within_hour + ' of ' + w.posts + ' posts'),
+             stat('Reacted at all', fmt.pct(w.reacted_ever, w.posts)), stat('Time to first reaction', w.median_minutes_to_first == null ? '—' : fmt.dec(w.median_minutes_to_first, 0) + ' min', 'median')]));
+
+    html += section('Reminders', null, tiles([stat('Allowed notifications', fmt.pct(n.granted, n.asked), n.granted + ' of ' + n.asked + ' asked')]));
+
+    var publicTotal = Object.keys(g.public).reduce(function (a, k) { return a + (g.public[k] || 0); }, 0);
+    var consent = g.insights_consent.allowed + g.insights_consent.declined;
+    html += section('Breath Guide', null,
+      tiles([stat('Posts with a reply', fmt.pct(publicTotal, g.posts), publicTotal + ' of ' + g.posts + ' posts'), stat('Safety messages', fmt.n(g.public.support || 0)),
+             stat('Allowed journal insights', fmt.pct(g.insights_consent.allowed, consent), g.insights_consent.allowed + ' of ' + consent + ' asked')]) +
+      two(card('Public replies by occasion', null, bars(Object.keys(g.public).map(function (k) { return { label: OCCASION_LABEL[k] || k, value: g.public[k] || 0 }; }).sort(function (a, b2) { return b2.value - a.value; }))),
+          card('Private notes', null, table(['Kind', 'Sent', 'Read', 'People'], g.notes.map(function (x) { return [x.kind, fmt.n(x.sent), fmt.pct(x.read, x.sent), fmt.n(x.people)]; })))));
+    return html;
+  }
+
+  // ---------------- Feedback: feedback_recent() + feedback-themes ----------------
+  function renderThemes(themes) {
+    if (themes === 'loading') return '<div class="spinner" role="status" aria-label="Loading"></div>';
+    if (themes === 'failed') return empty('Couldn’t group feedback right now. Refresh to try again.');
+    if (!themes.themes.length) return empty('No feedback yet');
+    return themes.themes.map(function (t) {
+      return '<div class="msg"><div class="theme-head"><h3>' + esc(t.title) + '</h3><span class="small muted">' + t.people + (t.people === 1 ? ' person' : ' people') + (t.messages > t.people ? ' · ' + t.messages + ' messages' : '') + '</span></div>' +
+        '<p class="small muted">' + esc(t.summary) + '</p>' + t.quotes.map(function (q) { return '<span class="quote">“' + esc(q) + '”</span>'; }).join('') + '</div>';
+    }).join('');
+  }
+  function renderFeedback(messages, themes) {
+    return section('Feedback messages', 'Sent with the feedback button. Who sent them isn\'t shown.',
+      card('Common themes', 'Grouped by AI from the latest 100 messages: messages that mean the same thing count once per person. Refreshed when new feedback arrives.', '<div id="themes">' + renderThemes(themes) + '</div>') +
+      card('All messages', 'Latest 50, newest first', messages.length ? messages.map(function (m) {
+        return '<div class="msg"><span class="small muted">' + esc(fmt.day(m.at)) + (m.platform ? ' · ' + esc(m.platform === 'ios' ? 'iPhone' : m.platform === 'android' ? 'Android' : m.platform) : '') + '</span><p>' + esc(m.body) + '</p></div>';
+      }).join('') : empty('No feedback yet')));
+  }
+
+  // ---------------- access ----------------
+  // Moderators only. public.is_moderator() (the same check the app and every analytics
+  // function use: profiles.is_moderator, and not banned) is asked before any data is
+  // requested: on sign-in, on opening the page with a saved session, and on every Refresh.
+  // The analytics functions refuse non-moderators on the server as well.
+  var NOT_MODERATOR = 'You’re signed in, but this account isn’t a 10 breaths moderator, so the analytics aren’t available to it.';
+  async function moderatorCheck() {
+    var r = await db.rpc('is_moderator');
+    if (r.data === true) return { ok: true };
+    return { ok: false, message: r.error ? 'Couldn’t check your access: ' + r.error.message : NOT_MODERATOR };
+  }
+  // Nothing from a previous view stays on the page once access ends.
+  function clearDashboard() {
+    ['p-overview', 'p-app', 'p-feedback'].forEach(function (id) { $(id).innerHTML = ''; });
+    $('updated').textContent = '';
+  }
+
+  // ---------------- loading ----------------
+  async function load() {
+    ['p-overview', 'p-app', 'p-feedback'].forEach(function (id) { $(id).innerHTML = '<div class="spinner" role="status" aria-label="Loading"></div>'; });
+    $('updated').textContent = '';
+    var access = await moderatorCheck();
+    if (!access.ok) { showGate('denied', access.message); return; }
+    try {
+      var data = await fetchAll();
+      $('p-overview').innerHTML = renderOverview(data.overview);
+      $('p-app').innerHTML = renderApp(data.app);
+      $('p-feedback').innerHTML = renderFeedback(data.feedback, 'loading');
+      $('updated').textContent = 'Updated ' + new Date(data.overview.generated_at).toLocaleString() + '.';
+      loadThemes();
+    } catch (e) {
+      var msg = '<div class="notice" role="alert">Couldn’t load the analytics: ' + esc(e && e.message ? e.message : e) + '. Try Refresh.</div>';
+      ['p-overview', 'p-app', 'p-feedback'].forEach(function (id) { $(id).innerHTML = msg; });
+    }
+  }
+  async function fetchAll() {
+    var res = await Promise.all([db.rpc('analytics_overview'), db.rpc('app_analytics'), db.rpc('feedback_recent')]);
+    res.forEach(function (r) { if (r.error) throw r.error; });
+    return { overview: res[0].data, app: res[1].data, feedback: res[2].data || [] };
+  }
+  // The AI grouping can take a few seconds, so it fills in after the rest.
+  async function loadThemes() {
+    var r = await db.functions.invoke('feedback-themes', { region: FUNCTIONS_REGION });
+    var box = $('themes');
+    if (box) box.innerHTML = renderThemes(r.error || !r.data ? 'failed' : r.data);
+  }
+
+  // ---------------- screens ----------------
+  function showGate(state, message) {
+    clearDashboard();
+    $('dash').hidden = true; $('gate').hidden = false;
+    $('email-form').hidden = state !== 'email';
+    $('code-form').hidden = state !== 'code';
+    $('denied').hidden = !message; $('denied').textContent = message || '';
+    $('gate-signout').hidden = state !== 'denied';
+    if (state === 'email') setTimeout(function () { $('email').focus(); }, 0);
+    if (state === 'code') setTimeout(function () { $('code').focus(); }, 0);
+  }
+  function showDashboard() {
+    $('gate').hidden = true; $('dash').hidden = false;
+    $('dash-sub').textContent = 'Last 30 days · ' + EXCLUSION;
+    selectTab('tab-overview');
+    load();
+  }
+  // Signed in: moderators see the dashboard; anyone else is told why not, and nothing loads.
+  async function afterSignIn() {
+    var access = await moderatorCheck();
+    if (access.ok) { showDashboard(); return; }
+    showGate('denied', access.message);
+  }
+  // Signed out (here, in another tab, or the session expired): back to sign-in, dashboard cleared.
+  db.auth.onAuthStateChange(function (event) {
+    if (event === 'SIGNED_OUT') showGate('email');
+  });
+
+  $('email-form').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    email = $('email').value.trim().toLowerCase();
+    var err = $('email-error');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Please enter a valid email address.'; err.hidden = false; return; }
+    err.hidden = true; $('send').setAttribute('aria-disabled', 'true'); $('send').textContent = 'Sending…';
+    // Existing accounts only: someone who hasn't backed up their app account with this email
+    // has nothing to sign in to.
+    var r = await db.auth.signInWithOtp({ email: email, options: { shouldCreateUser: false } });
+    $('send').removeAttribute('aria-disabled'); $('send').textContent = 'Send me a code';
+    if (r.error) {
+      err.textContent = /signups? not allowed|not found|user/i.test(r.error.message)
+        ? 'No 10 breaths account is backed up with this email yet. Sign-in here works once your app account has email backup.'
+        : 'Couldn’t send a code: ' + r.error.message;
+      err.hidden = false; return;
+    }
+    $('code-sent').textContent = 'We sent a code to ' + email + '. It may take a minute.';
+    showGate('code');
+  });
+  $('code-form').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    var code = $('code').value.replace(/\D/g, '');
+    var err = $('code-error');
+    if (code.length !== 6) { err.textContent = 'Enter the 6-digit code from the email.'; err.hidden = false; return; }
+    err.hidden = true; $('verify').setAttribute('aria-disabled', 'true'); $('verify').textContent = 'Signing in…';
+    var r = await db.auth.verifyOtp({ email: email, token: code, type: 'email' });
+    $('verify').removeAttribute('aria-disabled'); $('verify').textContent = 'Sign in';
+    if (r.error) { err.textContent = 'That code didn’t work: ' + r.error.message; err.hidden = false; return; }
+    afterSignIn();
+  });
+  $('change-email').addEventListener('click', function () { showGate('email'); });
+  $('refresh').addEventListener('click', load);
+  async function signOut() { await db.auth.signOut(); showGate('email'); }
+  $('gate-signout').addEventListener('click', signOut);
+  $('leave').addEventListener('click', signOut);
+
+  // Tabs (arrow keys move between them)
+  var TABS = ['tab-overview', 'tab-app', 'tab-feedback'];
+  function selectTab(id) {
+    TABS.forEach(function (t) {
+      var on = t === id, tab = $(t);
+      tab.setAttribute('aria-selected', on ? 'true' : 'false'); tab.tabIndex = on ? 0 : -1;
+      $(tab.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  TABS.forEach(function (t, i) {
+    $(t).addEventListener('click', function () { selectTab(t); });
+    $(t).addEventListener('keydown', function (ev) {
+      if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+      var next = TABS[(i + (ev.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
+      selectTab(next); $(next).focus();
+    });
+  });
+
+  // Hover / focus readout for the column charts
+  var tip = $('tip');
+  function showTip(el) { var r = el.getBoundingClientRect(); tip.textContent = el.getAttribute('data-tip'); tip.style.left = (r.left + r.width / 2) + 'px'; tip.style.top = r.top + 'px'; tip.hidden = false; }
+  document.addEventListener('mouseover', function (ev) { var el = ev.target.closest && ev.target.closest('.col'); if (el) showTip(el); });
+  document.addEventListener('mouseout', function (ev) { if (ev.target.closest && ev.target.closest('.col')) tip.hidden = true; });
+  document.addEventListener('focusin', function (ev) { if (ev.target.classList && ev.target.classList.contains('col')) showTip(ev.target); else tip.hidden = true; });
+  window.addEventListener('scroll', function () { tip.hidden = true; }, { passive: true });
+
+  async function start() {
+    var s = await db.auth.getSession();
+    if (s.data.session) afterSignIn(); else showGate('email');
+  }
+
+  if (!/^sb_publishable_/.test(SUPABASE_KEY)) { showGate('email', 'This page isn’t set up yet (no Supabase key).'); return; }
+  start();
+})();
+</script>
+</body>
+</html>
